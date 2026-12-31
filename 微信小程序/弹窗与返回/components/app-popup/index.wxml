@@ -1,0 +1,32 @@
+<!--
+  同一页面无论挂载多少个 <app-popup>，backGuard 只会选举唯一一个实例使 isGuardHost=true，
+  严格遵守微信小程序“单页面最多 1 个 <page-container>”的原生限制。
+-->
+<page-container
+  wx:if="{{isGuardHost}}"
+  show="{{guardShow}}"
+  overlay="{{false}}"
+  duration="{{0}}"
+  close-on-slide-down="{{false}}"
+  custom-style="position:fixed;left:0;top:0;width:0;height:0;overflow:hidden;background:transparent;pointer-events:none;"
+  bind:beforeleave="onGuardBeforeLeave"
+  bind:afterleave="onGuardAfterLeave"
+/>
+
+<!-- 弹窗视觉层 -->
+<view
+  wx:if="{{rendered}}"
+  class="popup-root {{visible ? 'is-open' : ''}} is-{{placement}}"
+  style="z-index: {{zIndex}};"
+>
+  <view class="popup-mask" bindtap="onMaskTap" />
+  <view class="popup-panel" catchtap="noop">
+    <view wx:if="{{title || closeable}}" class="popup-header">
+      <view class="popup-title">{{title}}</view>
+      <view wx:if="{{closeable}}" class="popup-close" bindtap="onCloseBtnTap">×</view>
+    </view>
+    <view class="popup-body">
+      <slot />
+    </view>
+  </view>
+</view>

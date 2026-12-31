@@ -1,0 +1,115 @@
+<view class="demo-page">
+  <!-- 实时观察卡：直观查看底层状态机与当前页拦截栈 -->
+  <view class="monitor-card">
+    <view class="monitor-head">
+      <text class="monitor-title">当前页拦截状态（页面栈深度：{{pageDepth}}）</text>
+      <text class="status-pill status-{{snapshot.status}}">{{snapshot.status}}</text>
+    </view>
+    <view class="monitor-row">
+      <text class="monitor-label">栈内顺序：</text>
+      <text wx:if="{{snapshot.count === 0}}" class="monitor-empty">空（此时点左上角返回会退出当前页）</text>
+      <text wx:else class="monitor-stack">{{stackText}}</text>
+    </view>
+    <view class="monitor-log">{{snapshot.lastLog}}</view>
+  </view>
+
+  <!-- 场景 1 & 2：普通弹窗与多层嵌套 -->
+  <view class="action-card">
+    <view class="card-title">场景 1 & 2：可关闭弹窗（单层 / 多层嵌套）</view>
+    <view class="card-desc">
+      弹窗支持点击空白处关闭（closeable=true）。打开后点击左上角「&lt;」或手机左滑返回，只会关闭最顶层弹窗，不会退出本页。
+    </view>
+    <button class="action-btn" type="primary" bindtap="openBasicPopup">
+      打开普通弹窗 A
+    </button>
+  </view>
+
+  <!-- 场景 3：不可点空白关闭的锁定弹窗 -->
+  <view class="action-card">
+    <view class="card-title">场景 3：锁定弹窗（closeable=false）</view>
+    <view class="card-desc">
+      模拟「保存结果 / 正在提交 / OCR 编辑」不允许点空白关闭。此时点左上角返回不会退页也不会关窗，而是弹出提示手动操作。
+    </view>
+    <button class="action-btn btn-warn" bindtap="openLockedPopup">
+      打开锁定弹窗（禁止空白关闭）
+    </button>
+  </view>
+
+  <!-- 场景 4：页面级未保存防误退（低优先级，自动排在所有弹窗之后） -->
+  <view class="action-card">
+    <view class="switch-row">
+      <view class="switch-info">
+        <view class="card-title no-mb">场景 4：模拟表单有未保存修改</view>
+        <view class="card-desc no-mb">
+          优先级设为 100（低于弹窗 1010+）：有弹窗时先关弹窗，弹窗全关完再点返回才弹离开确认框。
+        </view>
+      </view>
+      <switch checked="{{formDirty}}" color="#1677ff" bindchange="onDirtySwitchChange" />
+    </view>
+  </view>
+
+  <!-- ==================== 业务弹窗声明区（无任何底层 page-container 堆积） ==================== -->
+
+  <!-- 一层普通弹窗 A -->
+  <app-popup
+    show="{{showBasic}}"
+    title="一层普通弹窗 A"
+    z-index="{{1010}}"
+    bind:close="closeBasicPopup"
+  >
+    <view class="sheet-content">
+      <view class="sheet-tip">
+        试着点击左上角返回箭头或屏幕左边缘右滑：只会收起弹窗 A，页面不会退回首页。
+      </view>
+      <button class="action-btn" type="primary" bindtap="openNestedPopup">
+        再套一层：打开二层弹窗 B
+      </button>
+      <button class="action-btn" bindtap="goSubLevelPage">
+        跨页测试：保持弹窗开着跳转三级页
+      </button>
+      <button class="action-btn" bindtap="closeBasicPopup">
+        常规按钮关闭 A
+      </button>
+    </view>
+  </app-popup>
+
+  <!-- 二层嵌套弹窗 B（z-index 1050 > 1010，优先响应返回） -->
+  <app-popup
+    show="{{showNested}}"
+    title="二层嵌套弹窗 B"
+    z-index="{{1050}}"
+    bind:close="closeNestedPopup"
+  >
+    <view class="sheet-content">
+      <view class="sheet-tip">
+        当前叠了两层弹窗（B 在 A 之上）。连续点两次左上角返回试试：第 1 次只关 B，第 2 次关 A，第 3 次才退回上一页！
+      </view>
+      <button class="action-btn" bindtap="closeNestedPopup">
+        常规按钮关闭 B
+      </button>
+    </view>
+  </app-popup>
+
+  <!-- 锁定弹窗（closeable=false，禁止点击空白或直接按返回关闭） -->
+  <app-popup
+    show="{{showLocked}}"
+    title="单据已保存（锁定弹窗）"
+    placement="center"
+    closeable="{{false}}"
+    block-tip="当前弹窗不支持直接返回，请在弹窗内选择操作"
+    z-index="{{1080}}"
+    bind:close="closeLockedPopup"
+  >
+    <view class="sheet-content">
+      <view class="sheet-tip">
+        该弹窗设置了 closeable=false。点空白遮罩无效，点左上角返回会弹出 Toast 提示并继续留在本页。
+      </view>
+      <button class="action-btn" type="primary" bindtap="confirmAndNavigateBack">
+        关闭弹窗并代码主动返回上一页
+      </button>
+      <button class="action-btn" bindtap="closeLockedPopup">
+        仅手动关闭弹窗（留在本页）
+      </button>
+    </view>
+  </app-popup>
+</view>

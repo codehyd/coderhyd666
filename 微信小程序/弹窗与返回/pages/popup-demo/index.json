@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "二级页 · 弹窗返回测试",
+  "usingComponents": {
+    "app-popup": "/components/app-popup/index"
+  }
+}

@@ -1,0 +1,62 @@
+<view class="home-page">
+  <view class="hero-card">
+    <view class="badge">WeChat Mini Program · TypeScript 分层架构</view>
+    <view class="hero-title">全局弹窗与返回手势拦截</view>
+    <view class="hero-desc">
+      解决小程序中弹窗（Popup）打开时，用户点击左上角返回、安卓物理返回键或 iOS 左边缘侧滑，直接把整个业务页面退掉的问题。
+    </view>
+  </view>
+
+  <view class="section-card">
+    <view class="section-title">核心解决的 4 个问题</view>
+    <view class="bullet-list">
+      <view class="bullet-item">
+        <text class="bullet-num">1</text>
+        <view class="bullet-text">
+          <text class="bold">可关闭弹窗只关顶层：</text>点返回只收起当前最上层弹窗，支持多层弹窗叠加按顺序逐层关闭。
+        </view>
+      </view>
+      <view class="bullet-item">
+        <text class="bullet-num">2</text>
+        <view class="bullet-text">
+          <text class="bold">锁定弹窗（closeable=false）防误退：</text>不允许点空白关闭时，点返回不退页并弹出 Toast 提示，自动重挂拦截器。
+        </view>
+      </view>
+      <view class="bullet-item">
+        <text class="bullet-num">3</text>
+        <view class="bullet-text">
+          <text class="bold">突破单页 1 个 page-container 限制：</text>底层自动选举单页唯一隐形宿主，业务页面随便放多少个 app-popup 都不冲突。
+        </view>
+      </view>
+      <view class="bullet-item">
+        <text class="bullet-num">4</text>
+        <view class="bullet-text">
+          <text class="bold">跨页隔离与代码主动退页放行：</text>弹窗内跳三级页互不串扰；代码调 router.navigateBack() 自动放行不被误吞。
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="section-card">
+    <view class="section-title">为什么要在二级页（非 TabBar）体验？</view>
+    <view class="note-box">
+      首页 / TabBar 页位于页面栈最底层（栈深度 = 1），左上角没有原生返回箭头，也不存在“返回上一页”动作。通过 navigateTo 进入非 TabBar 二级页（栈深度 ≥ 2）后，才会出现左上角返回与侧滑返回手势。
+    </view>
+  </view>
+
+  <view class="section-card">
+    <view class="section-title">代码分层目录</view>
+    <view class="arch-list">
+      <view class="arch-row"><text class="arch-tag">services/</text><text class="arch-desc">优先级栈 + 唯一宿主五态状态机 + 路由放行</text></view>
+      <view class="arch-row"><text class="arch-tag">behaviors/</text><text class="arch-desc">defineGuardedPage 页面生命周期与防误退注入</text></view>
+      <view class="arch-row"><text class="arch-tag">components/</text><text class="arch-desc">app-popup 通用弹窗封装（业务零感知接入）</text></view>
+      <view class="arch-row"><text class="arch-tag">pages/</text><text class="arch-desc">业务页面只管调用组件，不堆砌任何拦截代码</text></view>
+    </view>
+  </view>
+
+  <view class="cta-bar">
+    <button class="cta-btn" type="primary" bindtap="goPopupDemo">
+      跳转至二级页（非 TabBar）体验
+    </button>
+  </view>
+</view>
